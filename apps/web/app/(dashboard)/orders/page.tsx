@@ -78,7 +78,9 @@ function OrdersView() {
   const [hist, setHist] = useState({ from: "", to: "", q: "" });
   const { data: orders, isLoading } = useManagedOrders(branchId, tab, filter.channel, filter.type, hist);
   const { data: pendingOrders } = useManagedOrders(branchId, "pending");
+  const { data: activeOrders } = useManagedOrders(branchId, "active");
   const pendingCount = pendingOrders?.length ?? 0;
+  const activeCount = activeOrders?.length ?? 0;
 
   // Admin-only multi-select delete of finished transactions (History tab).
   const { data: me } = useCurrentUser();
@@ -122,6 +124,11 @@ function OrdersView() {
             {t.key === "pending" && pendingCount > 0 && (
               <span className="ml-2 rounded-full bg-destructive px-1.5 text-xs text-destructive-foreground">
                 {pendingCount}
+              </span>
+            )}
+            {t.key === "active" && activeCount > 0 && (
+              <span className="ml-2 rounded-full bg-secondary px-1.5 text-xs text-secondary-foreground">
+                {activeCount}
               </span>
             )}
           </button>
@@ -239,6 +246,30 @@ function OrdersView() {
   );
 }
 
+function kitchenBadgeFor(kots: ManagedOrder["kots"], t: Translate) {
+  const active = (kots ?? []).filter((k) => k.status !== "CANCELLED" && k.status !== "REJECTED");
+  if (active.length === 0) return null;
+  if (active.some((k) => k.status === "READY")) {
+    return { label: t("Ready to serve"), className: "border-success/40 bg-success/15 font-medium text-success" };
+  }
+  if (active.some((k) => k.status === "PREPARING")) {
+    return { label: t("Being prepared"), className: "border-warning/40 bg-warning/10 font-normal text-warning" };
+  }
+  if (active.some((k) => k.status === "ACCEPTED")) {
+    return { label: t("Kitchen accepted"), className: "border-warning/30 font-normal text-warning" };
+  }
+  if (active.some((k) => k.status === "NEW")) {
+    return { label: t("Waiting for the kitchen"), className: "font-normal text-muted-foreground" };
+  }
+  if (active.some((k) => k.status === "HELD")) {
+    return { label: t("Held for next course"), className: "font-normal text-muted-foreground" };
+  }
+  if (active.every((k) => k.status === "SERVED")) {
+    return { label: t("Served"), className: "font-normal text-muted-foreground" };
+  }
+  return null;
+}
+
 function OrderRow({
   order,
   selectable,
@@ -256,6 +287,7 @@ function OrderRow({
   const displayName = order.guestPhone ? `${name} · ${order.guestPhone}` : name;
   const summary = order.items.map((i) => `${i.quantity}× ${i.nameSnapshot}`).join(", ");
   const rejected = order.acceptance === "REJECTED";
+  const kitchenBadge = order.status === "OPEN" ? kitchenBadgeFor(order.kots, t) : null;
   const { branchId } = useBranch();
   const release = useReleaseOrder(branchId);
   return (
@@ -292,6 +324,16 @@ function OrderRow({
           <span className="text-sm text-foreground">{displayName}</span>
           <ChannelBadge channel={order.channel} />
           <TypeBadge type={order.type} />
+          {order.table && (
+            <Badge variant="outline" className="font-normal">
+              {order.table.name ?? t("Table {number}", { number: order.table.number })}
+            </Badge>
+          )}
+          {kitchenBadge && (
+            <Badge variant="outline" className={kitchenBadge.className}>
+              {kitchenBadge.label}
+            </Badge>
+          )}
           {order.acceptance === "PENDING" && (
             <Badge className="font-normal">{t("Needs action")}</Badge>
           )}

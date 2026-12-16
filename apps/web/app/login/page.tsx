@@ -79,12 +79,12 @@ export default function LoginPage() {
         transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
         className="w-full max-w-sm"
       >
-        <div className="mb-10 flex flex-col items-center gap-2 text-center">
+        <div className="mb-10 flex flex-col items-center gap-3 text-center">
           <Link href="/">
-            <Logo size={44} />
+            <Logo size={84} className="rounded-2xl border border-primary/30 shadow-md" />
           </Link>
           <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-            OrderRestro
+            Sam&rsquo;s Restro
           </h1>
           <p className="text-sm text-muted-foreground">{t("login.title")}</p>
         </div>

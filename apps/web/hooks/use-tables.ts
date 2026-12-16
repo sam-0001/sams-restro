@@ -109,8 +109,19 @@ export function useDeleteTable(branchId: string | null) {
 export function useUpdateTableStatus(branchId: string | null) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, status }: { id: string; status: TableStatusDto }) =>
-      api.patch(`/tables/${id}/status?branchId=${branchId}`, { status }),
+    mutationFn: ({
+      id,
+      status,
+      assignedWaiterId,
+    }: {
+      id: string;
+      status: TableStatusDto;
+      assignedWaiterId?: string | null;
+    }) =>
+      api.patch(`/tables/${id}/status?branchId=${branchId}`, {
+        status,
+        ...(assignedWaiterId !== undefined ? { assignedWaiterId } : {}),
+      }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["floors", branchId] }),
   });
 }

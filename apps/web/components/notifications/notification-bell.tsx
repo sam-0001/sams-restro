@@ -24,7 +24,7 @@ import {
 } from "@/hooks/use-notifications";
 import { openEntity } from "@/lib/entity-events";
 import { playNotificationFeedback } from "@/lib/notification-feedback";
-import { resolveWsUrl } from "@/lib/ws-url";
+import { resolveWsTransports, resolveWsUrl } from "@/lib/ws-url";
 
 // How many alerts the live socket already rang for but the refresh has not
 // listed yet (module-level: only one bell is ever mounted).
@@ -74,7 +74,13 @@ export function NotificationBell() {
   useEffect(() => {
     if (!branchId) return;
 
-    const socket = io(resolveWsUrl(), { query: { branchId }, withCredentials: true, reconnectionDelayMax: 30_000 });
+    const transports = resolveWsTransports();
+    const socket = io(resolveWsUrl(), {
+      query: { branchId },
+      withCredentials: true,
+      reconnectionDelayMax: 30_000,
+      ...(transports ? { transports } : {}),
+    });
 
     socket.on("notification.created", () => {
       // The refresh below will list this one; remember its id (via the poll

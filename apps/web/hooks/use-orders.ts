@@ -247,9 +247,10 @@ export interface ManagedOrder {
   deliveryPlace?: string | null;
   totalAmount: string;
   createdAt: string;
-  table: { id: string; name: string | null; number: number } | null;
+  table: { id: string; name: string | null; number: number | string } | null;
   customer: Customer | null;
   items: { id: string; nameSnapshot: string; quantity: number }[];
+  kots?: { id: string; ticketNumber: string; status: string; readyAt: string | null }[];
 }
 
 export type OrderTab = "pending" | "active" | "history";

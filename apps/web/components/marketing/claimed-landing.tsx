@@ -10,9 +10,9 @@ import { Button } from "@/components/ui/button";
 export function ClaimedLanding() {
   return (
     <div className="flex min-h-full flex-col items-center justify-center px-4 py-24 text-center sm:px-6">
-      <Logo size={44} />
+      <Logo size={84} className="rounded-2xl border border-primary/30 shadow-md" />
       <h1 className="mt-6 text-2xl font-semibold tracking-tight text-foreground">
-        OrderRestro
+        Sam&rsquo;s Restro
       </h1>
       <p className="mt-2 max-w-sm text-sm text-muted-foreground">
         This instance is already set up. Sign in to your dashboard, or check the docs.

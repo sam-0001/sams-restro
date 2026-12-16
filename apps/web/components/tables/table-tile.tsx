@@ -3,7 +3,7 @@
 import { useStaffFormat } from "@/hooks/use-staff-format";
 import { useI18n } from "@/lib/i18n/context";
 import type { TableStatusDto } from "@nodedr-restaurant/types";
-import { ClipboardList, History, Merge, Plus, QrCode, Users } from "lucide-react";
+import { BellRing, ClipboardList, History, Merge, Plus, QrCode, UserCheck, Users } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import {
@@ -13,6 +13,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useKdsProgress } from "@/hooks/use-kds";
 import { useUpdateTableStatus, type RestaurantTable } from "@/hooks/use-tables";
 import { hasPermission, useCurrentUser } from "@/hooks/use-auth";
 import { cn } from "@/lib/utils";
@@ -60,6 +61,12 @@ export function TableTile({
   const [historyOpen, setHistoryOpen] = useState(false);
   const { data: me } = useCurrentUser();
   const canViewOrders = hasPermission(me?.user, "orders.create");
+  const canEditTables = hasPermission(me?.user, "orders.edit");
+  const { data: kdsTickets } = useKdsProgress(branchId);
+  const readyCount = (kdsTickets ?? []).filter(
+    (ticket) => ticket.status === "READY" && ticket.order.table?.id === table.id,
+  ).length;
+  const isMyTable = !!me?.user.id && table.assignedWaiter?.id === me.user.id;
 
   return (
     <>
@@ -67,22 +74,44 @@ export function TableTile({
         <DropdownMenuTrigger
           style={style}
           className={cn(
-            "absolute flex flex-col items-center justify-center gap-1 rounded-2xl border-2 text-xs font-medium shadow-sm transition-transform hover:scale-[1.03]",
+            "absolute flex flex-col items-center justify-center gap-0.5 overflow-hidden rounded-2xl border-2 px-1 py-1 text-xs leading-tight font-medium shadow-sm transition-transform hover:scale-[1.03]",
             STATUS_STYLES[table.status],
+            readyCount > 0 && "ring-2 ring-success ring-offset-2 ring-offset-background",
           )}
         >
-          <TableShapeIcon shape={table.shape} capacity={table.capacity} className="h-6 w-6" />
+          {readyCount > 0 && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-success px-1.5 py-0.5 text-[10px] leading-none font-semibold text-white shadow-xs">
+              <BellRing className="h-2.5 w-2.5" />
+              {t("Ready")}
+            </span>
+          )}
+          <TableShapeIcon
+            shape={table.shape}
+            capacity={table.capacity}
+            className={readyCount > 0 || table.assignedWaiter ? "h-4 w-4" : "h-6 w-6"}
+          />
           <span className="text-sm font-semibold">{table.name ?? `T${table.number}`}</span>
-          <span className="flex items-center gap-1 text-[11px] opacity-80">
+          <span className="flex items-center gap-1 text-[10px] opacity-80">
             <Users className="h-3 w-3" />
             {table.capacity}
+            {(table.status === "OCCUPIED" || table.status === "RESERVED") && (
+              <>
+                <span>·</span>
+                <ElapsedTimer since={table.statusSince} className="inline-flex items-center gap-0.5 opacity-80" />
+              </>
+            )}
           </span>
-          {(table.status === "OCCUPIED" || table.status === "RESERVED") && (
-            <ElapsedTimer since={table.statusSince} className="flex items-center gap-1 text-[10px] opacity-70" />
+          {table.assignedWaiter && (
+            <span className="max-w-full truncate text-[10px] leading-none opacity-80">
+              {table.assignedWaiter.name}
+            </span>
           )}
         </DropdownMenuTrigger>
         <DropdownMenuContent>
-          <div className="px-2 py-1.5 text-xs font-medium text-muted-foreground">{t("{value} · {capacity} guests", { value: fmt.label(STATUS_LABEL[table.status]), capacity: table.capacity })}</div>
+          <div className="px-2 py-1.5 text-xs font-medium text-muted-foreground">
+            {t("{value} · {capacity} guests", { value: fmt.label(STATUS_LABEL[table.status]), capacity: table.capacity })}
+            {table.assignedWaiter ? ` · ${table.assignedWaiter.name}` : ""}
+          </div>
           {(Object.keys(STATUS_LABEL) as TableStatusDto[]).map((status) => (
             <DropdownMenuItem
               key={status}
@@ -92,6 +121,38 @@ export function TableTile({
               {fmt.label(STATUS_LABEL[status])}
             </DropdownMenuItem>
           ))}
+          {canEditTables && me?.user.id && (
+            <>
+              <DropdownMenuSeparator />
+              {!isMyTable ? (
+                <DropdownMenuItem
+                  onClick={() =>
+                    updateStatus.mutate({
+                      id: table.id,
+                      status: table.status,
+                      assignedWaiterId: me.user.id,
+                    })
+                  }
+                >
+                  <UserCheck className="h-4 w-4" />
+                  {t("Assign to me")}
+                </DropdownMenuItem>
+              ) : (
+                <DropdownMenuItem
+                  onClick={() =>
+                    updateStatus.mutate({
+                      id: table.id,
+                      status: table.status,
+                      assignedWaiterId: null,
+                    })
+                  }
+                >
+                  <UserCheck className="h-4 w-4" />
+                  {t("Unassign waiter")}
+                </DropdownMenuItem>
+              )}
+            </>
+          )}
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={() => setQrOpen(true)}>
             <QrCode className="h-4 w-4" />

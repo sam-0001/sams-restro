@@ -162,9 +162,6 @@ importers:
       socket.io:
         specifier: ^4.8.3
         version: 4.8.3
-      usb:
-        specifier: 2.18.0
-        version: 2.18.0
       zod:
         specifier: ^4.6.6
         version: 4.6.7
@@ -268,6 +265,10 @@ importers:
       typescript-eslint:
         specifier: ^8.67.0
         version: 8.67.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3)
+    optionalDependencies:
+      usb:
+        specifier: 2.18.0
+        version: 2.18.0
 
   apps/web:
     dependencies:
@@ -8126,7 +8127,8 @@ snapshots:
 
   '@types/validator@13.15.10': {}
 
-  '@types/w3c-web-usb@1.0.14': {}
+  '@types/w3c-web-usb@1.0.14':
+    optional: true
 
   '@types/ws@8.18.1':
     dependencies:
@@ -12468,6 +12470,7 @@ snapshots:
       '@types/w3c-web-usb': 1.0.14
       node-addon-api: 8.9.2
       node-gyp-build: 4.8.4
+    optional: true
 
   use-sync-external-store@1.6.0(react@19.2.8):
     dependencies:

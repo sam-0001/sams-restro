@@ -313,9 +313,22 @@ export class TablesService {
     branchId: string,
     id: string,
     status: TableStatusDto,
-    assignedWaiterId?: string,
+    assignedWaiterId?: string | null,
   ) {
     await this.assertTableInBranch(branchId, id);
+    if (assignedWaiterId) {
+      const staff = await this.prisma.user.findFirst({
+        where: {
+          id: assignedWaiterId,
+          isActive: true,
+          branches: { some: { branchId } },
+        },
+        select: { id: true },
+      });
+      if (!staff) {
+        throw new BadRequestException('Waiter is not active in this branch');
+      }
+    }
     // A table with an unpaid bill cannot be marked free/reserved/cleaning by
     // hand - that is how a live order ended up hidden behind an "Available"
     // tile. Pay or cancel the bill first (both release the table themselves).
@@ -340,13 +353,20 @@ export class TablesService {
         },
       });
     }
+    const nextWaiter =
+      assignedWaiterId !== undefined
+        ? { assignedWaiterId }
+        : status === 'AVAILABLE'
+          ? { assignedWaiterId: null }
+          : {};
     const table = await this.prisma.table.update({
       where: { id },
       data: {
         status,
         statusSince: new Date(),
-        ...(assignedWaiterId ? { assignedWaiterId } : {}),
+        ...nextWaiter,
       },
+      include: { assignedWaiter: { select: { id: true, name: true } } },
     });
     this.realtime.emitToBranch(branchId, 'table.updated', table);
     return table;

@@ -43,10 +43,10 @@ async function main() {
   console.log('Creating demo restaurant + branch...');
   const restaurant = await prisma.restaurant.upsert({
     where: { id: 'demo-restaurant' },
-    update: {},
+    update: { name: "Sam's Restro" },
     create: {
       id: 'demo-restaurant',
-      name: 'Nodedr Bistro (Demo)',
+      name: "Sam's Restro",
       currency: 'INR',
     },
   });
@@ -92,35 +92,65 @@ async function main() {
   }
 
   console.log(
-    'Creating demo owner user (login: owner@demo.local / password: Password123!)...',
+    'Creating demo users for all 12 roles (password: Password123!)...',
   );
   const passwordHash = await bcrypt.hash('Password123!', 12);
-  const pinHash = await bcrypt.hash('1234', 12);
-  const ownerRoleId = roleByName.get('OWNER')!;
+  const demoUsers: {
+    role: (typeof STAFF_ROLES)[number];
+    name: string;
+    email: string;
+    pin: string;
+  }[] = [
+    { role: 'OWNER', name: 'Demo Owner', email: 'owner@demo.local', pin: '1234' },
+    { role: 'ADMINISTRATOR', name: 'Demo Administrator', email: 'admin@demo.local', pin: '1111' },
+    { role: 'RESTAURANT_MANAGER', name: 'Demo Manager', email: 'manager@demo.local', pin: '2222' },
+    { role: 'CASHIER', name: 'Demo Cashier', email: 'cashier@demo.local', pin: '3333' },
+    { role: 'WAITER', name: 'Demo Waiter', email: 'waiter@demo.local', pin: '4444' },
+    { role: 'KITCHEN_STAFF', name: 'Demo Kitchen Staff', email: 'kitchen@demo.local', pin: '5555' },
+    { role: 'CHEF', name: 'Demo Chef', email: 'chef@demo.local', pin: '6666' },
+    { role: 'BARTENDER', name: 'Demo Bartender', email: 'bartender@demo.local', pin: '7777' },
+    { role: 'DELIVERY_STAFF', name: 'Demo Delivery Rider', email: 'delivery@demo.local', pin: '8888' },
+    { role: 'ACCOUNTANT', name: 'Demo Accountant', email: 'accountant@demo.local', pin: '9999' },
+    { role: 'INVENTORY_MANAGER', name: 'Demo Inventory Manager', email: 'inventory@demo.local', pin: '1010' },
+    { role: 'STOCK_JOURNAL_MANAGER', name: 'Demo Stock Journal Manager', email: 'journal@demo.local', pin: '2020' },
+  ];
 
-  const owner = await prisma.user.upsert({
-    where: {
-      restaurantId_email: {
-        restaurantId: restaurant.id,
-        email: 'owner@demo.local',
+  let owner!: { id: string };
+  for (const entry of demoUsers) {
+    const roleId = roleByName.get(entry.role)!;
+    const pinHash = await bcrypt.hash(entry.pin, 12);
+    const user = await prisma.user.upsert({
+      where: {
+        restaurantId_email: {
+          restaurantId: restaurant.id,
+          email: entry.email,
+        },
       },
-    },
-    update: {},
-    create: {
-      restaurantId: restaurant.id,
-      roleId: ownerRoleId,
-      name: 'Demo Owner',
-      email: 'owner@demo.local',
-      passwordHash,
-      pinHash,
-    },
-  });
-
-  await prisma.userBranch.upsert({
-    where: { userId_branchId: { userId: owner.id, branchId: branch.id } },
-    update: {},
-    create: { userId: owner.id, branchId: branch.id },
-  });
+      update: {
+        roleId,
+        name: entry.name,
+        pinHash,
+        isActive: true,
+      },
+      create: {
+        restaurantId: restaurant.id,
+        roleId,
+        name: entry.name,
+        email: entry.email,
+        passwordHash,
+        pinHash,
+        isActive: true,
+      },
+    });
+    await prisma.userBranch.upsert({
+      where: { userId_branchId: { userId: user.id, branchId: branch.id } },
+      update: {},
+      create: { userId: user.id, branchId: branch.id },
+    });
+    if (entry.role === 'OWNER') {
+      owner = user;
+    }
+  }
 
   console.log('Seeding floor + tables...');
   const floor = await prisma.floor.upsert({

@@ -12,7 +12,7 @@
 // query refetch cannot both announce the same transition.
 import { useEffect, useRef, useState } from "react";
 import { io } from "socket.io-client";
-import { resolveWsUrl } from "@/lib/ws-url";
+import { resolveWsTransports, resolveWsUrl } from "@/lib/ws-url";
 import type { Translate } from "@/lib/i18n/context";
 import { formatTicketAnnouncement } from "@/lib/kds-announcements";
 import type { KotTicket } from "./use-kds";
@@ -69,7 +69,12 @@ export function useKdsAnnouncements(
   // that have no ticket yet.
   useEffect(() => {
     if (!branchId) return;
-    const socket = io(resolveWsUrl(), { query: { branchId }, withCredentials: true });
+    const transports = resolveWsTransports();
+    const socket = io(resolveWsUrl(), {
+      query: { branchId },
+      withCredentials: true,
+      ...(transports ? { transports } : {}),
+    });
     socket.on(
       "kot.created",
       (payload: { id?: string; orderNumber?: string } | undefined) => {

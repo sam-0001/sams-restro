@@ -305,7 +305,7 @@ export class TablesController {
     @CurrentUser() user: SessionUser,
     @Query('branchId') branchId: string,
     @Param('id') id: string,
-    @Body() body: { status: never; assignedWaiterId?: string },
+    @Body() body: { status: never; assignedWaiterId?: string | null },
   ) {
     await this.branchAccess.assertAccess(user.restaurantId, branchId);
     return this.tablesService.updateTableStatus(

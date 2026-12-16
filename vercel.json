@@ -1,0 +1,23 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "frontend": {
+      "root": "apps/web",
+      "framework": "nextjs",
+      "installCommand": "cd ../.. && pnpm install --filter web...",
+      "buildCommand": "cd ../.. && pnpm --filter @nodedr-restaurant/types build && pnpm --filter web build"
+    },
+    "backend": {
+      "root": "apps/backend",
+      "framework": "nestjs",
+      "entrypoint": "src/main.ts",
+      "installCommand": "cd ../.. && pnpm install --filter @nodedr-restaurant/backend...",
+      "buildCommand": "cd ../.. && pnpm --filter @nodedr-restaurant/types build && pnpm --filter @nodedr-restaurant/backend exec prisma generate && pnpm --filter @nodedr-restaurant/backend exec prisma migrate deploy && pnpm --filter @nodedr-restaurant/backend exec prisma db seed && pnpm --filter @nodedr-restaurant/backend build"
+    }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": { "service": "backend" } },
+    { "source": "/socket.io/(.*)", "destination": { "service": "backend" } },
+    { "source": "/(.*)", "destination": { "service": "frontend" } }
+  ]
+}

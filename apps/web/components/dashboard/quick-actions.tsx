@@ -18,6 +18,7 @@ export function QuickActions() {
           key={action.href}
           variant={action.primary ? "default" : "outline"}
           size="sm"
+          nativeButton={false}
           className={
             action.primary
               ? "h-11 sm:h-9 min-h-[44px] sm:min-h-0 shrink-0 rounded-xl px-4 text-xs font-semibold shadow-xs transition active:scale-97 gap-1.5"

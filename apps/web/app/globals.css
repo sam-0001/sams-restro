@@ -54,84 +54,84 @@
 }
 
 :root {
-  /* Product Design System v1.0 (see ~/.claude/skills/product-design-system and
-     DESIGN_SYSTEM.md). Warm-neutral surfaces, one violet action colour. */
-  --background: #F7F7F5;
-  --foreground: #18181B;
-  --card: #FFFFFF;
-  --card-foreground: #18181B;
-  --popover: #FFFFFF;
-  --popover-foreground: #18181B;
-  --primary: #6D4AFF;
-  --primary-hover: #5B3BE8;
-  --primary-foreground: #FFFFFF;
-  --secondary: #F1F1EF;
-  --secondary-foreground: #18181B;
-  --muted: #F1F1EF;
-  --muted-foreground: #52525B;
-  --accent: #F0EBFF;
-  --accent-foreground: #4C2EC7;
+  /* Sam's Restro custom theme — warm parchment cream, roasted espresso ink,
+     and burnished gold matching the Sam's Restro emblem. */
+  --background: #FAF5EE;
+  --foreground: #23130A;
+  --card: #FFFDF9;
+  --card-foreground: #23130A;
+  --popover: #FFFDF9;
+  --popover-foreground: #23130A;
+  --primary: #B56B14;
+  --primary-hover: #9C5A0D;
+  --primary-foreground: #FFFDF9;
+  --secondary: #F2E8DA;
+  --secondary-foreground: #23130A;
+  --muted: #F2E8DA;
+  --muted-foreground: #6E523E;
+  --accent: #F6E5CC;
+  --accent-foreground: #7A4307;
   --destructive: #C43D4D;
   --destructive-foreground: #FFFFFF;
-  --success: #18845B;
-  --warning: #A65C00;
+  --success: #1E8255;
+  --warning: #B56B14;
   --info: #2863B8;
-  --border: #E4E4E7;
-  --input: #D4D4D8;
-  --ring: #3C82F6;
-  --chart-1: #6D4AFF;
-  --chart-2: #18845B;
-  --chart-3: #A65C00;
+  --border: #E5D6C3;
+  --input: #D4BFA6;
+  --ring: #C8842B;
+  --chart-1: #B56B14;
+  --chart-2: #1E8255;
+  --chart-3: #A84A24;
   --chart-4: #2863B8;
-  --chart-5: #71717A;
+  --chart-5: #6E523E;
   --radius: 0.75rem;
-  --sidebar: #FFFFFF;
-  --sidebar-foreground: #18181B;
-  --sidebar-primary: #6D4AFF;
-  --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #F0EBFF;
-  --sidebar-accent-foreground: #4C2EC7;
-  --sidebar-border: #E4E4E7;
-  --sidebar-ring: #3C82F6;
+  --sidebar: #FFFBF5;
+  --sidebar-foreground: #23130A;
+  --sidebar-primary: #B56B14;
+  --sidebar-primary-foreground: #FFFDF9;
+  --sidebar-accent: #F6E5CC;
+  --sidebar-accent-foreground: #7A4307;
+  --sidebar-border: #E5D6C3;
+  --sidebar-ring: #C8842B;
 }
 
 .dark {
-  --background: #111114;
-  --foreground: #F4F4F5;
-  --card: #19191E;
-  --card-foreground: #F4F4F5;
-  --popover: #19191E;
-  --popover-foreground: #F4F4F5;
-  --primary: #A18AFF;
-  --primary-hover: #B5A5FF;
-  --primary-foreground: #17102E;
-  --secondary: #222228;
-  --secondary-foreground: #F4F4F5;
-  --muted: #222228;
-  --muted-foreground: #A1A1AA;
-  --accent: #30284B;
-  --accent-foreground: #D6CBFF;
+  --background: #140B06;
+  --foreground: #F6E9D5;
+  --card: #1E110A;
+  --card-foreground: #F6E9D5;
+  --popover: #1E110A;
+  --popover-foreground: #F6E9D5;
+  --primary: #DF9A38;
+  --primary-hover: #ECAB4D;
+  --primary-foreground: #1A0E07;
+  --secondary: #2A180E;
+  --secondary-foreground: #F6E9D5;
+  --muted: #2A180E;
+  --muted-foreground: #C5AD92;
+  --accent: #382112;
+  --accent-foreground: #F4C87A;
   --destructive: #FF7A88;
-  --destructive-foreground: #18181B;
+  --destructive-foreground: #1A0E07;
   --success: #5BC69A;
   --warning: #F2BA62;
   --info: #80B4FF;
-  --border: #34343C;
-  --input: #45454F;
-  --ring: #80B4FF;
-  --chart-1: #A18AFF;
+  --border: #3D2415;
+  --input: #52321E;
+  --ring: #DF9A38;
+  --chart-1: #DF9A38;
   --chart-2: #5BC69A;
-  --chart-3: #F2BA62;
+  --chart-3: #E07A48;
   --chart-4: #80B4FF;
-  --chart-5: #A1A1AA;
-  --sidebar: #19191E;
-  --sidebar-foreground: #F4F4F5;
-  --sidebar-primary: #A18AFF;
-  --sidebar-primary-foreground: #17102E;
-  --sidebar-accent: #30284B;
-  --sidebar-accent-foreground: #D6CBFF;
-  --sidebar-border: #34343C;
-  --sidebar-ring: #80B4FF;
+  --chart-5: #C5AD92;
+  --sidebar: #1B0F08;
+  --sidebar-foreground: #F6E9D5;
+  --sidebar-primary: #DF9A38;
+  --sidebar-primary-foreground: #1A0E07;
+  --sidebar-accent: #382112;
+  --sidebar-accent-foreground: #F4C87A;
+  --sidebar-border: #3D2415;
+  --sidebar-ring: #DF9A38;
 }
 
 /* Customer kiosk (/kiosk/*): always the light palette, whatever the device's
@@ -140,32 +140,32 @@
    utilities are unaffected. */
 .kiosk-root {
   color-scheme: light;
-  --background: #F7F7F5;
-  --foreground: #18181B;
-  --card: #FFFFFF;
-  --card-foreground: #18181B;
-  --popover: #FFFFFF;
-  --popover-foreground: #18181B;
-  --primary: #6D4AFF;
-  --primary-foreground: #FFFFFF;
-  --secondary: #F1F1EF;
-  --secondary-foreground: #18181B;
-  --muted: #F1F1EF;
-  --muted-foreground: #52525B;
-  --accent: #F0EBFF;
-  --accent-foreground: #4C2EC7;
+  --background: #FAF5EE;
+  --foreground: #23130A;
+  --card: #FFFDF9;
+  --card-foreground: #23130A;
+  --popover: #FFFDF9;
+  --popover-foreground: #23130A;
+  --primary: #B56B14;
+  --primary-foreground: #FFFDF9;
+  --secondary: #F2E8DA;
+  --secondary-foreground: #23130A;
+  --muted: #F2E8DA;
+  --muted-foreground: #6E523E;
+  --accent: #F6E5CC;
+  --accent-foreground: #7A4307;
   --destructive: #C43D4D;
   --destructive-foreground: #FFFFFF;
-  --success: #18845B;
-  --warning: #A65C00;
-  --border: #D4D4D8;
-  --input: #A1A1AA;
-  --ring: #3C82F6;
+  --success: #1E8255;
+  --warning: #B56B14;
+  --border: #E5D6C3;
+  --input: #D4BFA6;
+  --ring: #C8842B;
   /* Explicit system fallbacks so the kiosk never renders in a serif face if the
      bundled web font is unavailable (offline start-up, blocked fonts CDN). */
   font-family: var(--font-geist-sans), ui-sans-serif, system-ui, "Segoe UI", Roboto,
     "Helvetica Neue", Arial, sans-serif;
-  --primary-hover: #5B3BE8;
+  --primary-hover: #9C5A0D;
   --info: #2863B8;
 }
 
@@ -276,7 +276,7 @@
     letter-spacing: -0.015em;
   }
   ::selection {
-    background: rgb(109 74 255 / 0.18);
+    background: rgb(200 132 43 / 0.24);
   }
   :focus-visible {
     outline: 2px solid var(--ring);

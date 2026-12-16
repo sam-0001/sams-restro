@@ -359,14 +359,17 @@ export class OrdersService {
     // table (and flip its status to OCCUPIED) or customer, and this
     // branch's own staff could then read that other tenant's table/customer
     // details back out via getOrder()/getReceiptData()'s `include`.
+    let tableAssignedWaiterId: string | null = null;
     if (dto.tableId) {
       const table = await this.prisma.table.findFirst({
         where: { id: dto.tableId, floor: { branchId } },
-        select: { id: true },
+        select: { id: true, status: true, assignedWaiterId: true },
       });
       if (!table) {
         throw new BadRequestException('Table is invalid for this branch');
       }
+      tableAssignedWaiterId =
+        table.status === 'AVAILABLE' ? null : table.assignedWaiterId;
     }
     if (dto.customerId) {
       const customer = await this.prisma.customer.findFirst({
@@ -666,7 +669,13 @@ export class OrdersService {
       if (dto.tableId && !options.historical) {
         await tx.table.update({
           where: { id: dto.tableId },
-          data: { status: 'OCCUPIED', statusSince: new Date() },
+          data: {
+            status: 'OCCUPIED',
+            statusSince: new Date(),
+            ...(channel !== 'ONLINE' && !tableAssignedWaiterId
+              ? { assignedWaiterId: userId }
+              : {}),
+          },
         });
       }
 
@@ -972,7 +981,15 @@ export class OrdersService {
             }
           : {}),
       },
-      include: { table: true, customer: true, items: true },
+      include: {
+        table: true,
+        customer: true,
+        items: true,
+        kots: {
+          select: { id: true, ticketNumber: true, status: true, readyAt: true },
+          orderBy: { createdAt: 'asc' },
+        },
+      },
       orderBy: { createdAt: 'desc' },
       take: tab === 'history' || tab === 'all' ? 500 : 200,
       skip: Math.max(0, Math.floor(filters.skip ?? 0) || 0),
@@ -1226,7 +1243,11 @@ export class OrdersService {
     if (stillOpen === 0) {
       await tx.table.update({
         where: { id: tableId },
-        data: { status: 'AVAILABLE', statusSince: new Date() },
+        data: {
+          status: 'AVAILABLE',
+          statusSince: new Date(),
+          assignedWaiterId: null,
+        },
       });
       // The next guests at this table need a fresh code: the old code and every phone that held it stop working.
       await tx.tableSession.updateMany({

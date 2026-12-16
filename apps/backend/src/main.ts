@@ -130,8 +130,16 @@ async function bootstrap() {
   // and a website's backend calls the Integration API server-to-server, so the
   // only origin that needs CORS is the dashboard itself. Several can be listed,
   // comma-separated; never "*" (credentials are on).
-  const corsOrigins = (process.env.CORS_ORIGIN ?? 'http://localhost:1995')
-    .split(',')
+  const vercelOrigins = [
+    process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : '',
+    process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : '',
+  ];
+  const corsOrigins = [
+    ...(process.env.CORS_ORIGIN ?? 'http://localhost:1995').split(','),
+    ...vercelOrigins,
+  ]
     .map((o) => o.trim())
     .filter((o) => o && o !== '*');
   app.enableCors({
